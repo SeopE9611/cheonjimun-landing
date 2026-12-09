@@ -1,3 +1,5 @@
+import { DwellChart } from "./dwell-chart";
+
 const learningSteps = [
   { title: "비문학 지문 학습", description: "국어 비문학 지문을 읽고 문항을 풀어요." },
   { title: "읽는 동안 시선추적", description: "스마트폰 전면 카메라로 지문을 읽는 동안의 시선을 추적해요." },
@@ -15,7 +17,7 @@ export function Features() {
     <section id="features" aria-labelledby="features-title" className="border-y border-primary/15 bg-white">
       <div className="site-width section-space">
         <h2 id="features-title" className="section-title">한 지문을 읽는 세 단계</h2>
-        <div className="mt-8 grid items-center gap-8 lg:grid-cols-[1fr_1fr] lg:gap-14">
+        <div className="mt-6 grid items-center gap-6 lg:grid-cols-[1fr_1fr] lg:gap-14">
           <ol className="space-y-5">
             {learningSteps.map(({ title, description }, index) => (
               <li key={title} className="grid grid-cols-[auto_1fr] gap-4">
@@ -27,21 +29,7 @@ export function Features() {
               </li>
             ))}
           </ol>
-          <figure className="min-w-0 rounded-2xl bg-secondary p-5 sm:p-7">
-            <figcaption className="font-extrabold">문단별 시선 체류 시간</figcaption>
-            <p className="mt-1 text-xs font-semibold text-muted">설명용 예시 · 가상 데이터</p>
-            <ul className="mt-5 grid gap-3">
-              {exampleTimes.map(({ paragraph, seconds }) => (
-                <li key={paragraph} className="grid grid-cols-[auto_minmax(0,1fr)_3rem] items-center gap-3 text-sm">
-                  <span>{paragraph}</span>
-                  <span aria-hidden="true" className="h-3 rounded-full bg-white">
-                    <span className="block h-full rounded-full bg-primary" style={{ width: `${seconds / 24 * 100}%` }} />
-                  </span>
-                  <span className="text-right tabular-nums">{seconds}초</span>
-                </li>
-              ))}
-            </ul>
-          </figure>
+          <DwellChart times={exampleTimes} />
         </div>
       </div>
     </section>

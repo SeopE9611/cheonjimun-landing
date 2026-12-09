@@ -6,18 +6,18 @@ const readingQuestions = [
 
 export function ServiceIntro() {
   return (
-    <section id="intro" aria-labelledby="intro-title" className="site-width section-space grid gap-8 lg:grid-cols-[1fr_1fr] lg:gap-14">
-      <div>
-        <h2 id="intro-title" className="section-title">문제를 풀고 나면,<br />읽는 과정이 궁금해져요.</h2>
-        <p className="mt-4 max-w-lg leading-7 text-muted">
-          천지문은 정오답과 함께 지문을 읽는 과정에도 주목합니다.
-          시선이 머문 부분을 돌아보며 내가 어려워한 대목을 짚고 다음 학습에서 살펴볼 지점을 찾아보세요.
+    <section id="intro" aria-labelledby="intro-title" className="site-width section-space grid items-center gap-6 lg:grid-cols-2 lg:gap-12">
+      <div className="intro-answer">
+        <h2 id="intro-title" className="section-title">어디서 막혔는지,<br />읽는 과정에서 찾아요.</h2>
+        <p className="mt-3 max-w-lg leading-7 text-muted">
+          정답과 오답을 확인한 뒤 시선이 머문 부분을 함께 살펴보세요.
+          어떤 대목에서 읽는 흐름이 멈췄는지 돌아보고 다음 학습에서 다시 읽어볼 부분을 찾을 수 있어요.
         </p>
       </div>
-      <ul className="divide-y divide-primary/15 border-y border-primary/15">
+      <ul className="intro-questions" data-reveal="intro">
         {readingQuestions.map((question) => (
-          <li key={question} className="flex items-baseline gap-3 py-4 font-semibold">
-            <span aria-hidden="true" className="text-primary">↳</span>
+          <li key={question} className="flex items-baseline gap-3 py-3 font-semibold">
+            <span aria-hidden="true" className="text-primary">?</span>
             {question}
           </li>
         ))}

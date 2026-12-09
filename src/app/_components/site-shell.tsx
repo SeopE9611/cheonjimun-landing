@@ -1,18 +1,16 @@
+import { SectionNav } from "./section-nav";
+
 export const GOOGLE_PLAY_URL =
   "https://play.google.com/store/apps/details?id=camp.visual.cheonjimun&gl=kr";
 
 export function Header() {
   return (
-    <header id="top" className="border-b border-primary/15 bg-white">
+    <header className="site-header">
       <a className="skip-link" href="#main">본문 바로가기</a>
-      <div className="site-width grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 py-3 md:grid-cols-[1fr_auto_1fr] md:py-4">
-        <a href="#top" className="justify-self-start text-xl font-extrabold tracking-tight">천지문</a>
-        <nav aria-label="주 메뉴" className="col-span-2 row-start-2 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold text-muted md:col-span-1 md:row-start-1 md:gap-x-8">
-          <a className="nav-link" href="#intro">서비스 소개</a>
-          <a className="nav-link" href="#features">학습 방식</a>
-          <a className="nav-link" href="#event">이벤트</a>
-        </nav>
-        <a className="button button-primary col-start-2 row-start-1 justify-self-end px-4 text-sm md:col-start-3" href={GOOGLE_PLAY_URL}>
+      <div className="site-width header-layout">
+        <a href="#top" className="header-brand">천지문</a>
+        <SectionNav />
+        <a className="button button-primary header-download" href={GOOGLE_PLAY_URL}>
           앱 다운로드
         </a>
       </div>
