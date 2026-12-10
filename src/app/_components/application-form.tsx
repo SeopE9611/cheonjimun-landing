@@ -1,51 +1,177 @@
+"use client";
+
+import type { FormEvent } from "react";
+import { useState } from "react";
+
 export function ApplicationForm() {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [message, setMessage] = useState("");
+  const [isSuccess, setIsSuccess] = useState(false);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (isSubmitting) return;
+
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+
+    const data = {
+      nickname: formData.get("nickname"),
+      email: formData.get("email"),
+      channel: formData.get("channel"),
+      postUrl: formData.get("postUrl"),
+      confirmed: formData.get("confirmed") === "on",
+    };
+
+    setIsSubmitting(true);
+    setMessage("");
+    setIsSuccess(false);
+
+    try {
+      const response = await fetch("/api/applications", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || result?.success !== true) {
+        setMessage(typeof result?.message === "string" ? result.message : "신청 처리에 실패했습니다.");
+        return;
+      }
+
+      setIsSuccess(true);
+      setMessage("데모 신청이 정상적으로 처리되었습니다.");
+      form.reset();
+    } catch {
+      setMessage("요청에 실패했습니다. 다시 시도해 주세요.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   return (
     <section id="application" aria-labelledby="application-title" className="border-t border-primary/15 bg-secondary">
       <div className="site-width section-space grid items-start gap-7 lg:grid-cols-[0.75fr_1.25fr] lg:gap-14">
         <div>
-          <h2 id="application-title" className="section-title">이벤트 신청</h2>
-          <p className="mt-4 max-w-sm leading-7 text-muted">
-            인증 게시물 URL은 지정한 해시태그와 학습 인증 내용을 확인하는 데 사용됩니다.
-          </p>
+          <h2 id="application-title" className="section-title">
+            이벤트 신청
+          </h2>
+
+          <p className="mt-4 max-w-sm leading-7 text-muted">SNS 인증 게시물의 공유 링크를 입력해 주세요.</p>
+
           <p id="application-status" className="mt-4 max-w-sm rounded-xl bg-white px-4 py-3 text-sm leading-6">
-            채용 과제용 데모 화면입니다. 현재 신청 버튼은 비활성 상태이며 입력 내용은 전송·저장되지 않습니다.
+            채용 과제용 데모입니다. 입력값은 서버에서 검증되며 영구 저장되지 않습니다. 실제 개인정보 대신 테스트 정보를
+            입력해 주세요.
           </p>
         </div>
 
-        {/* 제출 기능이 연결되기 전까지 입력 요소를 form 없이 표시합니다. */}
-        <fieldset aria-describedby="application-status" className="min-w-0 rounded-2xl border border-primary/20 bg-white p-4 sm:p-6">
-          <legend className="sr-only">이벤트 신청 정보</legend>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="field-label" htmlFor="nickname">닉네임</label>
-              <input className="field-control" id="nickname" type="text" autoComplete="off" />
+        <form
+          action="/api/applications"
+          method="post"
+          onSubmit={handleSubmit}
+          className="min-w-0"
+          aria-describedby="application-status"
+        >
+          <fieldset
+            disabled={isSubmitting}
+            className="min-w-0 rounded-2xl border border-primary/20 bg-white p-4 sm:p-6"
+          >
+            <legend className="sr-only">이벤트 신청 정보</legend>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="field-label" htmlFor="nickname">
+                  닉네임 (필수)
+                </label>
+                <input
+                  className="field-control"
+                  id="nickname"
+                  name="nickname"
+                  type="text"
+                  autoComplete="off"
+                  minLength={2}
+                  maxLength={30}
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="field-label" htmlFor="email">
+                  이메일 (필수)
+                </label>
+                <input
+                  className="field-control"
+                  id="email"
+                  name="email"
+                  type="email"
+                  autoComplete="off"
+                  maxLength={254}
+                  required
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="field-label" htmlFor="channel">
+                  SNS 채널 (필수)
+                </label>
+                <select className="field-control" id="channel" name="channel" defaultValue="" required>
+                  <option value="" disabled>
+                    채널을 선택해 주세요
+                  </option>
+                  <option value="instagram">인스타그램</option>
+                  <option value="facebook">페이스북</option>
+                </select>
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="field-label" htmlFor="post-url">
+                  SNS 인증 게시물 URL (필수)
+                </label>
+                <p id="post-url-help" className="mb-2 text-sm leading-6 text-muted">
+                  프로필 주소 대신 인증 게시물의 공유 링크를 입력해 주세요.
+                </p>
+                <input
+                  className="field-control"
+                  id="post-url"
+                  name="postUrl"
+                  type="url"
+                  aria-describedby="post-url-help"
+                  autoComplete="off"
+                  maxLength={2048}
+                  required
+                />
+              </div>
             </div>
-            <div>
-              <label className="field-label" htmlFor="email">이메일</label>
-              <input className="field-control" id="email" type="email" autoComplete="off" />
-            </div>
-            <div className="sm:col-span-2">
-              <label className="field-label" htmlFor="channel">SNS 채널</label>
-              <select className="field-control" id="channel" defaultValue="">
-                <option value="" disabled>채널을 선택해 주세요</option>
-                <option value="instagram">인스타그램</option>
-                <option value="facebook">페이스북</option>
-              </select>
-            </div>
-            <div className="sm:col-span-2">
-              <label className="field-label" htmlFor="post-url">SNS 인증 게시물 URL</label>
-              <p id="post-url-help" className="mb-2 text-sm leading-6 text-muted">프로필 주소 대신 인증 게시물의 공유 링크를 입력해 주세요.</p>
-              <input className="field-control" id="post-url" type="url" aria-describedby="post-url-help" autoComplete="off" />
-            </div>
-          </div>
-          <label htmlFor="demo-confirmation" className="mt-5 flex items-start gap-3 text-sm leading-6">
-            <input className="mt-1 size-5 shrink-0 accent-primary" id="demo-confirmation" type="checkbox" />
-            <span>이벤트 참여 안내와 데모에서 입력 내용이 전송·저장되지 않는다는 점을 확인했습니다.</span>
-          </label>
-          <button type="button" disabled aria-describedby="application-status" className="button mt-5 w-full cursor-not-allowed bg-secondary font-bold text-muted">
-            신청하기
-          </button>
-        </fieldset>
+
+            <label htmlFor="demo-confirmation" className="mt-5 flex items-start gap-3 text-sm leading-6">
+              <input
+                className="mt-1 size-5 shrink-0 accent-primary"
+                id="demo-confirmation"
+                name="confirmed"
+                type="checkbox"
+                required
+              />
+              <span>가상 이벤트이며 입력값이 서버에서 검증되고 영구 저장되지 않는다는 점을 확인했습니다.</span>
+            </label>
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="button button-primary mt-5 w-full disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {isSubmitting ? "신청 처리 중..." : "신청하기"}
+            </button>
+
+            <p role="status" className={`mt-3 text-sm leading-6 ${isSuccess ? "text-green-700" : "text-red-700"}`}>
+              {message}
+            </p>
+          </fieldset>
+        </form>
       </div>
     </section>
   );
