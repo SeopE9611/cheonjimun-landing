@@ -1,8 +1,21 @@
+const MAX_BODY_BYTES = 16 * 1024;
+
 function badRequest(message: string) {
   return Response.json({ success: false, message }, { status: 400 });
 }
 
 export async function POST(request: Request) {
+  try {
+    return await processApplication(request);
+  } catch {
+    return Response.json(
+      { success: false, message: "신청 처리 중 오류가 발생했습니다." },
+      { status: 500 },
+    );
+  }
+}
+
+async function processApplication(request: Request) {
   const contentType = request.headers.get("content-type");
 
   if (contentType?.split(";")[0].trim().toLowerCase() !== "application/json") {
@@ -15,10 +28,39 @@ export async function POST(request: Request) {
     );
   }
 
+  const reader = request.body?.getReader();
+
+  if (!reader) {
+    return badRequest("잘못된 JSON 형식입니다.");
+  }
+
+  const bytes = new Uint8Array(MAX_BODY_BYTES);
+  let size = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      if (value.byteLength > MAX_BODY_BYTES - size) {
+        void reader.cancel().catch(() => {});
+        return Response.json(
+          { success: false, message: "요청 본문은 16KiB까지 허용합니다." },
+          { status: 413 },
+        );
+      }
+
+      bytes.set(value, size);
+      size += value.byteLength;
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
   let body: unknown;
 
   try {
-    body = await request.json();
+    body = JSON.parse(new TextDecoder().decode(bytes.subarray(0, size)));
   } catch {
     return badRequest("잘못된 JSON 형식입니다.");
   }

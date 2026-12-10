@@ -1,9 +1,15 @@
 "use client";
 
 import type { FormEvent } from "react";
-import { useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
+
+const subscribeToHydration = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 export function ApplicationForm() {
+  const isHydrated = useSyncExternalStore(subscribeToHydration, getClientSnapshot, getServerSnapshot);
+  const submissionInFlight = useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
@@ -11,7 +17,7 @@ export function ApplicationForm() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (isSubmitting) return;
+    if (submissionInFlight.current) return;
 
     const form = event.currentTarget;
     const formData = new FormData(form);
@@ -24,6 +30,7 @@ export function ApplicationForm() {
       confirmed: formData.get("confirmed") === "on",
     };
 
+    submissionInFlight.current = true;
     setIsSubmitting(true);
     setMessage("");
     setIsSuccess(false);
@@ -37,10 +44,19 @@ export function ApplicationForm() {
         body: JSON.stringify(data),
       });
 
-      const result = await response.json();
+      const result: unknown = await response.json().catch(() => null);
 
-      if (!response.ok || result?.success !== true) {
-        setMessage(typeof result?.message === "string" ? result.message : "신청 처리에 실패했습니다.");
+      if (
+        !result || typeof result !== "object" ||
+        !("success" in result) || typeof result.success !== "boolean" ||
+        !("message" in result) || typeof result.message !== "string" || !result.message.trim()
+      ) {
+        setMessage("서버 응답을 확인할 수 없습니다. 다시 시도해 주세요.");
+        return;
+      }
+
+      if (!response.ok || !result.success) {
+        setMessage(result.success ? "신청 처리에 실패했습니다." : result.message);
         return;
       }
 
@@ -50,6 +66,7 @@ export function ApplicationForm() {
     } catch {
       setMessage("요청에 실패했습니다. 다시 시도해 주세요.");
     } finally {
+      submissionInFlight.current = false;
       setIsSubmitting(false);
     }
   }
@@ -70,6 +87,10 @@ export function ApplicationForm() {
           </p>
         </div>
 
+        <noscript>
+          <p className="text-sm text-muted">이벤트 신청을 하려면 JavaScript를 켜 주세요.</p>
+        </noscript>
+
         <form
           action="/api/applications"
           method="post"
@@ -78,7 +99,7 @@ export function ApplicationForm() {
           aria-describedby="application-status"
         >
           <fieldset
-            disabled={isSubmitting}
+            disabled={!isHydrated || isSubmitting}
             className="min-w-0 rounded-2xl border border-primary/20 bg-white p-4 sm:p-6"
           >
             <legend className="sr-only">이벤트 신청 정보</legend>
